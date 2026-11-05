@@ -69,27 +69,45 @@ export function Ornamento({ className = "" }: { className?: string }) {
 }
 
 /**
- * Marca provisional (taza con brote). Reemplazar por el archivo del logo
- * original de Ricuras (PNG/SVG) cuando el restaurante lo entregue.
+ * Logo de Ricuras (redibujado a partir de la foto de perfil de Instagram):
+ * taza dorada con vapor y hojas. Las hojas y la taza usan `currentColor`
+ * (dorado); las nervaduras usan el color del fondo (verde por defecto).
+ * La versión completa con círculo está en /public/logo-ricuras.svg.
  */
-export function MarcaRicuras({ className = "" }: { className?: string }) {
+export function MarcaRicuras({
+  className = "",
+  fondo = "#024B38",
+}: {
+  className?: string;
+  fondo?: string;
+}) {
   return (
-    <svg
-      viewBox="0 0 32 32"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M9 17h13v3.5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z" />
-      <path d="M22 18.5h1.6a2.4 2.4 0 0 1 0 4.8H22" />
-      <path d="M15.5 17V5" />
-      <path d="M15.5 13c-3.2-.3-5.4-2.2-6-5.2 3.2.3 5.4 2.2 6 5.2z" />
-      <path d="M15.5 10c3.2-.3 5.4-2.2 6-5.2-3.2.3-5.4 2.2-6 5.2z" />
-      <path d="M15.5 6.5c-1.6-.4-2.6-1.6-2.8-3.2 1.6.4 2.6 1.6 2.8 3.2z" />
+    <svg viewBox="12 14 76 68" aria-hidden="true" className={className}>
+      {/* Hojas */}
+      <g fill="currentColor">
+        <path d="M47 43Q35.3 34.5 21 37Q33.6 41.6 47 43Z" />
+        <path d="M49 43Q63.4 40.5 77 35Q61.5 33.6 49 43Z" />
+        <path d="M47 44Q44.8 30.9 33 25Q31.9 40.4 47 44Z" />
+        <path d="M49 44Q65.1 42.1 67 26Q53.8 30.8 49 44Z" />
+        <path d="M48 42Q49.9 32.1 44 24Q40.1 34.3 48 42Z" />
+        <path d="M48 42Q57.1 34.6 55 23Q47.7 31.1 48 42Z" />
+      </g>
+      {/* Nervaduras de las hojas */}
+      <g fill="none" stroke={fondo} strokeWidth="0.7" strokeLinecap="round">
+        <path d="M47 43Q34.4 38.1 21 37" />
+        <path d="M49 43Q62.5 37.1 77 35" />
+        <path d="M47 44Q38.4 35.7 33 25" />
+        <path d="M49 44Q59.4 36.4 67 26" />
+        <path d="M48 42Q45 33.2 44 24" />
+        <path d="M48 42Q52.4 32.8 55 23" />
+      </g>
+      {/* Vapor y taza */}
+      <g fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M43 67c-6-5 5-9 0-15c-3-4 3-7 5-9" strokeWidth="3" />
+        <path d="M34 50v12a8 8 0 0 0 16 0v-12" />
+        <path d="M55.5 50v27" />
+        <path d="M55.5 51h3a6 6 0 0 1 0 12h-3" />
+      </g>
     </svg>
   );
 }

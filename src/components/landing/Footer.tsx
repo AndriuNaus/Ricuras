@@ -12,8 +12,8 @@ export function Footer() {
           {/* Marca */}
           <div className="flex flex-col gap-3 max-w-[360px]">
             <div className="flex items-center gap-3">
-              <span className="w-11 h-11 rounded-full border-[1.5px] border-ricuras-dorado flex items-center justify-center text-ricuras-dorado">
-                <MarcaRicuras className="w-6 h-6" />
+              <span className="w-12 h-12 rounded-full bg-ricuras-verde ring-1 ring-ricuras-dorado/60 flex items-center justify-center text-ricuras-dorado">
+                <MarcaRicuras className="w-9 h-9" />
               </span>
               <span className="flex flex-col leading-tight">
                 <span className="font-semibold tracking-[0.32em] text-xl">RICURAS</span>
