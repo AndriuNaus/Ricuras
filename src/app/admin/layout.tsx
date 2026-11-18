@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Coffee,
@@ -15,6 +15,7 @@ import {
   X,
   ExternalLink,
   ChevronRight,
+  Hourglass,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -28,6 +29,7 @@ const NAV_ITEMS: NavItem[] = [
   { name: "Resumen General", href: "/admin", icon: Coffee },
   { name: "Registro de Asistencia", href: "/admin/asistencia", icon: Clock },
   { name: "Tareas y Asignaciones", href: "/admin/tareas", icon: CalendarDays },
+  { name: "Horas extra", href: "/admin/horas-extra", icon: Hourglass },
   { name: "Gestión de Personal", href: "/admin/empleados", icon: Users },
   { name: "Reportes & Exportables", href: "/admin/reportes", icon: FileBarChart },
   { name: "Configuración (Superadmin)", href: "/admin/configuracion", icon: Settings },
@@ -41,6 +43,27 @@ export default function AdminLayout({
   const pathname = usePathname();
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // Número de horas extra esperando aprobación (aviso para la supervisora)
+  const [pendientes, setPendientes] = useState(0);
+
+  useEffect(() => {
+    const contar = async () => {
+      try {
+        const res = await fetch("/api/horas-extra?estado=pendiente", { cache: "no-store" });
+        const json = await res.json();
+        if (res.ok) setPendientes((json.data ?? []).length);
+      } catch {
+        // sin conexión: se deja el número anterior
+      }
+    };
+    contar();
+    const t = setInterval(contar, 60_000);
+    window.addEventListener("horas-extra-cambio", contar);
+    return () => {
+      clearInterval(t);
+      window.removeEventListener("horas-extra-cambio", contar);
+    };
+  }, []);
 
   const handleSignOut = async () => {
     try {
@@ -74,10 +97,14 @@ export default function AdminLayout({
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           type="button"
-          className="p-2 rounded-lg border border-brand-latte-border text-brand-espresso bg-brand-latte"
+          className="relative p-2 rounded-lg border border-brand-latte-border text-brand-espresso bg-brand-latte"
           aria-label="Abrir navegación de administración"
         >
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          {/* En el celular el menú está cerrado: un punto rojo avisa que hay horas extra pendientes */}
+          {!mobileMenuOpen && pendientes > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-red-600" aria-hidden="true" />
+          )}
         </button>
       </header>
 
@@ -123,7 +150,16 @@ export default function AdminLayout({
                     <Icon className={`w-4 h-4 ${isActive ? "text-brand-amber" : "text-brand-espresso/60"}`} />
                     <span>{item.name}</span>
                   </div>
-                  {isActive && <ChevronRight className="w-3.5 h-3.5 text-brand-amber" />}
+                  {item.href === "/admin/horas-extra" && pendientes > 0 ? (
+                    <span
+                      className="min-w-[20px] h-5 px-1.5 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center"
+                      aria-label={`${pendientes} horas extra pendientes`}
+                    >
+                      {pendientes}
+                    </span>
+                  ) : (
+                    isActive && <ChevronRight className="w-3.5 h-3.5 text-brand-amber" />
+                  )}
                 </a>
               );
             })}

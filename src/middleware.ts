@@ -8,5 +8,5 @@ export async function middleware(request: NextRequest) {
 export const config = {
   // Solo las rutas que usan sesión. La landing pública (/) no pasa por aquí:
   // así carga más rápido y no depende de que Supabase responda.
-  matcher: ["/admin/:path*", "/dashboard/:path*", "/login", "/api/:path*"],
+  matcher: ["/admin/:path*", "/dashboard/:path*", "/marcar/:path*", "/login", "/api/:path*"],
 };

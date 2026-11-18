@@ -90,7 +90,7 @@ export function openSchedulePdfPreview(assignments: ScheduleCardData[], rangeLab
             ? "linear-gradient(135deg,#9CA3AF,#6B7280)"
             : `linear-gradient(135deg, ${first.color}, ${shadeColor(first.color, -28)})`;
           const pills = list
-            .map((a, idx) => `J${idx + 1} · ${a.startTime}–${a.endTime}`)
+            .map((a, idx) => (a.endTime ? `J${idx + 1} · ${a.startTime}–${a.endTime}` : `Entra ${a.startTime}`))
             .map((t) => `<span class="pill">${t}</span>`)
             .join("");
           return `

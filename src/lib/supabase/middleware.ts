@@ -1,8 +1,21 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
+import { DEMO_ACTIVO, DEMO_COOKIE } from "@/lib/demo/mock-supabase";
 
 export async function updateSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+
+  // Modo demo local: la sesion es la cookie "demo_usuario" ("anon" = cerro sesion)
+  if (DEMO_ACTIVO) {
+    const sinSesion = request.cookies.get(DEMO_COOKIE)?.value === "anon";
+    if (sinSesion && (pathname.startsWith("/admin") || pathname.startsWith("/marcar"))) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/login";
+      url.searchParams.set("redirect", pathname);
+      return NextResponse.redirect(url);
+    }
+    return NextResponse.next();
+  }
 
   let response = NextResponse.next({
     request: {
@@ -71,6 +84,14 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  // Pagina de marcacion de los empleados: basta con haber iniciado sesion
+  if (pathname.startsWith("/marcar") && !user) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.searchParams.set("redirect", pathname);
+    return NextResponse.redirect(url);
+  }
+
   // Proteccion de rutas de administracion
   if (pathname.startsWith("/admin") || pathname.startsWith("/dashboard")) {
     if (!user) {
@@ -109,11 +130,10 @@ export async function updateSession(request: NextRequest) {
       .eq("id", user.id)
       .single();
 
-    if (profile?.role === "admin" || profile?.role === "superadmin") {
-      const url = request.nextUrl.clone();
-      url.pathname = "/admin";
-      return NextResponse.redirect(url);
-    }
+    const url = request.nextUrl.clone();
+    url.pathname = profile?.role === "admin" || profile?.role === "superadmin" ? "/admin" : "/marcar";
+    url.search = "";
+    return NextResponse.redirect(url);
   }
 
   return response;

@@ -28,6 +28,33 @@ export default function ReportesPage() {
   // Rango (YYYY-MM-DD) del período mostrado; lo reutiliza la exportación a Excel
   const [rango, setRango] = useState<{ from: string; to: string } | null>(null);
   const [reportData, setReportData] = useState<AttendanceRecord[]>([]);
+  // Excel del mes (asistencia + horas extra aprobadas)
+  const [mesExcel, setMesExcel] = useState(() => hoyEC().slice(0, 7));
+  const [bajandoExcel, setBajandoExcel] = useState(false);
+  const [errorExcel, setErrorExcel] = useState<string | null>(null);
+
+  const descargarExcelMes = async () => {
+    setBajandoExcel(true);
+    setErrorExcel(null);
+    try {
+      const res = await fetch(`/api/reportes/excel?month=${mesExcel}`, { cache: "no-store" });
+      if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        throw new Error(json?.error || "No se pudo generar el Excel");
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Asistencia_Ricuras_${mesExcel}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setErrorExcel(err instanceof Error ? err.message : "Error al generar el Excel");
+    } finally {
+      setBajandoExcel(false);
+    }
+  };
 
   const fetchData = async (dateRange: { from: string; to: string }) => {
     setLoading(true);
@@ -367,6 +394,40 @@ export default function ReportesPage() {
           <p className="text-xs sm:text-sm text-brand-espresso/70 mt-0.5">
             Generación consolidada de horas trabajadas, retrasos y asignación de turnos.
           </p>
+        </div>
+      </div>
+
+      {/* Excel del mes: asistencia, cumplimiento de la meta y horas extra aprobadas */}
+      <div className="p-6 sm:p-8 rounded-3xl bg-white border-2 border-brand-terracotta/40 shadow-sm flex flex-col lg:flex-row lg:items-center gap-6">
+        <div className="flex-1 space-y-2">
+          <div className="w-10 h-10 rounded-xl bg-brand-latte flex items-center justify-center text-brand-terracotta">
+            <FileSpreadsheet className="w-5 h-5" />
+          </div>
+          <h3 className="font-serif font-bold text-xl text-brand-espresso">Excel del mes</h3>
+          <p className="text-xs text-brand-espresso/70 leading-relaxed max-w-2xl">
+            Tres hojas: <strong>Resumen</strong> por empleado, <strong>Asistencia</strong> diaria con las 4 marcaciones y si
+            cumplió la meta del día, y <strong>Horas extra</strong> aprobadas por la supervisora con su fecha.
+          </p>
+          {errorExcel && <p className="text-xs text-red-700">{errorExcel}</p>}
+        </div>
+        <div className="flex flex-col sm:flex-row gap-3 sm:items-end">
+          <label className="text-xs font-semibold uppercase tracking-wider text-brand-espresso">
+            Mes
+            <input
+              type="month"
+              value={mesExcel}
+              onChange={(e) => setMesExcel(e.target.value)}
+              className="mt-1 block w-full text-sm p-2.5 rounded-lg border border-brand-latte-border bg-brand-latte/40 text-brand-espresso normal-case font-normal"
+            />
+          </label>
+          <button
+            onClick={descargarExcelMes}
+            disabled={bajandoExcel || !mesExcel}
+            className="btn-primary text-sm py-2.5 px-5 flex items-center justify-center gap-2 disabled:opacity-60"
+          >
+            <Download className="w-4 h-4" />
+            <span>{bajandoExcel ? "Generando…" : "Descargar Excel"}</span>
+          </button>
         </div>
       </div>
 

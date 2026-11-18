@@ -16,7 +16,9 @@ import {
   Trash2,
   RotateCcw,
   Power,
+  KeyRound,
 } from "lucide-react";
+import { CuentaEmpleadoModal } from "@/components/admin/CuentaEmpleadoModal";
 
 interface Employee {
   id: string;
@@ -25,6 +27,8 @@ interface Employee {
   phone: string | null;
   is_active: boolean;
   status: string | null;
+  /** Usuario con el que marca desde su celular (null = todavía no tiene). */
+  username?: string | null;
 }
 
 interface NewEmployeeForm {
@@ -41,6 +45,7 @@ export default function EmpleadosPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [cuentaDe, setCuentaDe] = useState<Employee | null>(null);
   const [form, setForm] = useState<NewEmployeeForm>({
     full_name: "",
     position: "Polifuncional",
@@ -198,6 +203,7 @@ export default function EmpleadosPage() {
                   <th className="py-3 px-4">Operario</th>
                   <th className="py-3 px-4">Cargo Operativo</th>
                   <th className="py-3 px-4">Contacto Telefónico</th>
+                  <th className="py-3 px-4">Usuario (celular)</th>
                   <th className="py-3 px-4">Estado</th>
                   <th className="py-3 px-4 text-right">Acciones</th>
                 </tr>
@@ -214,6 +220,21 @@ export default function EmpleadosPage() {
                         <Phone className="w-3.5 h-3.5 text-brand-terracotta" />
                         {emp.phone || "—"}
                       </span>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <button
+                        type="button"
+                        onClick={() => setCuentaDe(emp)}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${
+                          emp.username
+                            ? "border-brand-latte-border text-brand-espresso hover:bg-brand-latte/50"
+                            : "border-dashed border-brand-terracotta text-brand-terracotta hover:bg-brand-terracotta/5"
+                        }`}
+                        title={emp.username ? "Cambiar contraseña" : "Crear usuario para marcar desde el celular"}
+                      >
+                        <KeyRound className="w-3.5 h-3.5" />
+                        {emp.username ?? "Crear usuario"}
+                      </button>
                     </td>
                     <td className="py-3.5 px-4">
                       {statusMap(emp) === "activo" ? (
@@ -319,6 +340,14 @@ export default function EmpleadosPage() {
           </div>
         )}
       </div>
+
+      {cuentaDe && (
+        <CuentaEmpleadoModal
+          empleado={cuentaDe}
+          onClose={() => setCuentaDe(null)}
+          onSaved={loadEmployees}
+        />
+      )}
 
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">

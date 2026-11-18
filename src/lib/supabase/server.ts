@@ -1,7 +1,11 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { DEMO_ACTIVO, DEMO_COOKIE, crearClienteDemo } from "@/lib/demo/mock-supabase";
 
 export async function createClient() {
+  // Modo demo local: datos de ejemplo en memoria, sin conectarse a Supabase
+  if (DEMO_ACTIVO) return crearClienteDemo(cookies().get(DEMO_COOKIE)?.value);
+
   const cookieStore = cookies();
 
   return createServerClient(

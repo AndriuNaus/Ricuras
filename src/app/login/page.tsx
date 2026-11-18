@@ -5,11 +5,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Coffee, Shield, ArrowLeft, Lock, Mail, AlertCircle, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { usuarioACorreo } from "@/lib/usuarios";
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectPath = searchParams.get("redirect") || "/admin";
+  const redirectPath = searchParams.get("redirect");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -23,36 +24,34 @@ function LoginForm() {
 
     try {
       const supabase = createClient();
+      // Los empleados escriben solo su usuario ("camila"); se convierte al correo interno
       const { data, error } = await supabase.auth.signInWithPassword({
-        email,
+        email: usuarioACorreo(email),
         password,
       });
 
-      if (error) {
-        setErrorMessage(error.message || "Credenciales incorrectas. Verifique su correo y contraseña.");
+      if (error || !data?.user) {
+        setErrorMessage("Usuario o contraseña incorrectos.");
         setIsLoading(false);
         return;
       }
 
-      if (data?.user) {
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("role, is_active")
-          .eq("id", data.user.id)
-          .single();
+      // ¿Quién es? Admin/supervisora → panel; empleado → su página para marcar
+      const res = await fetch("/api/sesion", { cache: "no-store" });
+      const sesion = await res.json();
 
-        if (profile && !profile.is_active) {
-          setErrorMessage("Esta cuenta se encuentra inactiva. Contacte al administrador.");
-          await supabase.auth.signOut();
-          setIsLoading(false);
-          return;
-        }
+      if (!res.ok || sesion.isActive === false) {
+        setErrorMessage("Esta cuenta se encuentra inactiva. Contacte al administrador.");
+        await supabase.auth.signOut();
+        setIsLoading(false);
+        return;
+      }
 
-        if (profile?.role === "admin" || profile?.role === "superadmin") {
-          router.push(redirectPath);
-        } else {
-          router.push("/");
-        }
+      const esAdmin = sesion.role === "admin" || sesion.role === "superadmin";
+      if (esAdmin) {
+        router.push(redirectPath && redirectPath.startsWith("/admin") ? redirectPath : "/admin");
+      } else {
+        router.push("/marcar");
       }
     } catch (err) {
       setErrorMessage("No fue posible establecer conexión con el servicio de autenticación.");
@@ -77,7 +76,7 @@ function LoginForm() {
             htmlFor="email"
             className="block text-xs font-semibold uppercase tracking-wider text-brand-espresso"
           >
-            Correo Electrónico
+            Usuario
           </label>
           <div className="mt-2 relative rounded-lg shadow-sm">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-brand-espresso/40">
@@ -86,12 +85,14 @@ function LoginForm() {
             <input
               id="email"
               name="email"
-              type="email"
-              autoComplete="email"
+              type="text"
+              autoCapitalize="none"
+              autoCorrect="off"
+              autoComplete="username"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@ricuras.ec"
+              placeholder="Tu usuario (ej. camila)"
               className="block w-full pl-10 pr-3 py-2.5 text-sm rounded-lg border border-brand-latte-border text-brand-espresso placeholder:text-brand-espresso/30 focus:outline-none focus:ring-2 focus:ring-brand-terracotta focus:border-transparent bg-brand-latte/20"
             />
           </div>

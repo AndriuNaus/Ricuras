@@ -2,7 +2,8 @@
 
 import { hoyEC } from "@/lib/fecha";
 import { useState, useEffect } from "react";
-import { CalendarPlus, Copy, GripVertical, Plus, Trash2, X, Sun, Coffee, Eye } from "lucide-react";
+import { CalendarPlus, ClipboardPaste, Copy, GripVertical, Plus, Trash2, X, Sun, Coffee, Eye } from "lucide-react";
+import { PegarHorarioModal } from "@/components/admin/PegarHorarioModal";
 import { openSchedulePdfPreview } from "@/lib/schedule-pdf";
 import { fetchAssignments, mapDbAssignment, toDbPayload, AssignmentRecord } from "@/lib/assignments";
 
@@ -89,6 +90,7 @@ export default function AsignacionV2Page() {
     }
   });
   const [modalDay, setModalDay] = useState<string | null>(null);
+  const [pegarAbierto, setPegarAbierto] = useState(false);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [form, setForm] = useState({
     employeeId: "",
@@ -363,7 +365,7 @@ export default function AsignacionV2Page() {
               <>
                 <div className="relative mt-2 flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-mono">
-                    J{idx + 1} · {it.startTime}–{it.endTime}
+                    {it.endTime ? `J${idx + 1} · ${it.startTime}–${it.endTime}` : `Entra ${it.startTime}`}
                   </span>
                   <span className="text-[9px] uppercase tracking-wider text-white/70">Jornada</span>
                 </div>
@@ -418,7 +420,11 @@ export default function AsignacionV2Page() {
           <Eye className="w-4 h-4" />
           <span>Vista previa PDF</span>
         </button>
-        <button onClick={() => setModalDay(baseDate)} className="btn-primary text-sm py-2 px-4 flex items-center gap-2">
+        <button onClick={() => setPegarAbierto(true)} className="btn-primary text-sm py-2 px-4 flex items-center gap-2">
+          <ClipboardPaste className="w-4 h-4" />
+          <span>Pegar horario de WhatsApp</span>
+        </button>
+        <button onClick={() => setModalDay(baseDate)} className="btn-secondary text-sm py-2 px-4 flex items-center gap-2">
           <Plus className="w-4 h-4" />
           <span>Asignar turno</span>
         </button>
@@ -469,7 +475,7 @@ export default function AsignacionV2Page() {
                             </button>
                           </div>
                           <div className="font-mono text-white/80">
-                            {it.isDayOff ? "Día libre" : `J${idx + 1}: ${it.startTime}-${it.endTime}`}
+                            {it.isDayOff ? "Día libre" : (it.endTime ? `J${idx + 1}: ${it.startTime}-${it.endTime}` : `Entra ${it.startTime}`)}
                           </div>
                         </div>
                       ))}
@@ -512,6 +518,25 @@ export default function AsignacionV2Page() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {pegarAbierto && (
+        <PegarHorarioModal
+          employees={employees}
+          zones={zones}
+          onClose={() => setPegarAbierto(false)}
+          onSaved={async (fecha) => {
+            setPegarAbierto(false);
+            // Recargar desde la BD y mostrar el día que se acaba de guardar
+            try {
+              setAssignments(await fetchAssignments({}));
+            } catch {
+              // si falla, el calendario se actualiza al recargar la página
+            }
+            setView("dia");
+            setBaseDate(fecha);
+          }}
+        />
       )}
 
       {modalDay && (
