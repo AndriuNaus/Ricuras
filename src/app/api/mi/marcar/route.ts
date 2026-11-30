@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireEmpleado } from "@/lib/empleado-actual";
-import { revisarUbicacion, RADIO_M } from "@/lib/geocerca";
+import { localPorEtiqueta, nfcActivo, revisarUbicacion, RADIO_M } from "@/lib/geocerca";
 import { agruparPorJornada, resumirJornada } from "@/lib/jornada";
 import { fechaEC, hoyEC } from "@/lib/fecha";
 
@@ -49,6 +49,8 @@ export async function GET() {
     marcas,
     resumen: resumirJornada(marcas),
     solicitud: solicitud ?? null,
+    // true → no hay botón: se marca tocando la etiqueta NFC del local
+    soloNfc: nfcActivo(),
   });
 }
 
@@ -56,12 +58,15 @@ const marcarSchema = z.object({
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
   precision: z.number().min(0).optional(),
+  /** Código de la etiqueta NFC (viene del enlace /marcar?nfc=...). */
+  etiqueta: z.string().max(100).optional(),
 });
 
 /**
- * POST /api/mi/marcar  { latitude, longitude, precision }
+ * POST /api/mi/marcar  { latitude, longitude, precision, etiqueta? }
  * Guarda una LLEGADA o una SALIDA con la hora del servidor.
  * El tipo lo decide el servidor (alterna con la última marcación válida).
+ * Si hay etiquetas NFC configuradas, la marca solo vale con el código de una etiqueta.
  */
 export async function POST(request: Request) {
   const { error, admin, empleado } = await requireEmpleado();
@@ -71,7 +76,16 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Activa la ubicación del celular para poder marcar." }, { status: 400 });
   }
-  const { latitude, longitude, precision } = parsed.data;
+  const { latitude, longitude, precision, etiqueta } = parsed.data;
+
+  // Etiqueta NFC: ¿de qué local es? (si hay etiquetas configuradas, es obligatoria)
+  const localEtiqueta = etiqueta ? localPorEtiqueta(etiqueta) : null;
+  if (etiqueta && !localEtiqueta) {
+    return NextResponse.json({ error: "Esta etiqueta no es del restaurante. Usa la etiqueta del local." }, { status: 400 });
+  }
+  if (!localEtiqueta && nfcActivo()) {
+    return NextResponse.json({ error: "Para marcar, acerca tu celular a la etiqueta NFC del local." }, { status: 400 });
+  }
 
   // ¿Qué toca ahora? Si la última válida es una llegada reciente → salida; si no → llegada
   const { data: ultima } = await admin
@@ -92,7 +106,7 @@ export async function POST(request: Request) {
   const tipo = tramoAbierto ? "salida" : "entrada";
 
   // Geocerca: lejos del local → se guarda como RECHAZADO (queda constancia) y se avisa
-  const geo = revisarUbicacion(latitude, longitude, precision);
+  const geo = revisarUbicacion(latitude, longitude, precision, localEtiqueta ?? undefined);
   const base = {
     employee_id: empleado.id,
     record_type: tipo,
@@ -120,7 +134,10 @@ export async function POST(request: Request) {
     ...base,
     status: "valido",
     rejection_reason: null,
-    notes: geo.local ? `Local: ${geo.local} (${geo.distancia} m)` : null,
+    notes: [
+      geo.local ? `Local: ${geo.local}${geo.distancia !== null ? ` (${geo.distancia} m)` : ""}` : null,
+      localEtiqueta ? "Etiqueta NFC" : null,
+    ].filter(Boolean).join(" · ") || null,
   });
   if (dbError) {
     console.error("DB error:", dbError);

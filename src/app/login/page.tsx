@@ -51,7 +51,8 @@ function LoginForm() {
       if (esAdmin) {
         router.push(redirectPath && redirectPath.startsWith("/admin") ? redirectPath : "/admin");
       } else {
-        router.push("/marcar");
+        // Si venía de una etiqueta NFC (/marcar?nfc=...), vuelve ahí para marcar
+        router.push(redirectPath && redirectPath.startsWith("/marcar") ? redirectPath : "/marcar");
       }
     } catch (err) {
       setErrorMessage("No fue posible establecer conexión con el servicio de autenticación.");

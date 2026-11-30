@@ -8,23 +8,45 @@
  *
  * Si no hay locales configurados, la marcación se acepta pero se guarda la
  * ubicación igual (así se puede empezar a usar antes de tener las coordenadas).
+ *
+ * ETIQUETAS NFC: cada local puede tener un código secreto ("nfc"). La etiqueta
+ * pegada en el local guarda el enlace  https://<sitio>/marcar?nfc=<código>.
+ *   LOCALES_JSON=[{"nombre":"Principal","lat":-3.99313,"lon":-79.20422,"nfc":"k7P2xQ9m"}]
+ * Si algún local tiene código, ya no hay botón: se marca SOLO tocando la etiqueta.
+ * (Un local con "nfc" pero sin lat/lon acepta la marca sin revisar la ubicación.)
  */
 
 export interface Local {
   nombre: string;
   lat: number;
   lon: number;
+  nfc?: string;
+}
+
+/** Lista cruda de LOCALES_JSON (con o sin coordenadas). */
+function leerLocales(): Partial<Local>[] {
+  try {
+    const lista = JSON.parse(process.env.LOCALES_JSON ?? "[]");
+    return Array.isArray(lista) ? lista : [];
+  } catch {
+    return [];
+  }
+}
+
+/** true si hay al menos una etiqueta NFC configurada → se marca solo con la etiqueta. */
+export function nfcActivo(): boolean {
+  return leerLocales().some((l) => typeof l.nfc === "string" && l.nfc.length > 0);
+}
+
+/** Busca el local al que pertenece el código de una etiqueta (o null si no existe). */
+export function localPorEtiqueta(codigo: string): Partial<Local> | null {
+  return leerLocales().find((l) => typeof l.nfc === "string" && l.nfc.length > 0 && l.nfc === codigo) ?? null;
 }
 
 export const RADIO_M = Number(process.env.GEOCERCA_RADIO_M ?? 100);
 
 export function localesConfigurados(): Local[] {
-  try {
-    const lista = JSON.parse(process.env.LOCALES_JSON ?? "[]");
-    return Array.isArray(lista) ? lista.filter((l) => typeof l.lat === "number" && typeof l.lon === "number") : [];
-  } catch {
-    return [];
-  }
+  return leerLocales().filter((l): l is Local => typeof l.lat === "number" && typeof l.lon === "number");
 }
 
 /** Distancia en metros entre dos puntos (fórmula de Haversine). */
@@ -45,9 +67,16 @@ export interface ResultadoGeocerca {
   sinConfigurar: boolean;
 }
 
-/** Busca el local más cercano y dice si el celular está dentro del radio. */
-export function revisarUbicacion(lat: number, lon: number, precision?: number): ResultadoGeocerca {
-  const locales = localesConfigurados();
+/**
+ * Busca el local más cercano y dice si el celular está dentro del radio.
+ * Si se pasa `soloEn` (el local de la etiqueta NFC), se mide la distancia solo a ese local.
+ */
+export function revisarUbicacion(lat: number, lon: number, precision?: number, soloEn?: Partial<Local>): ResultadoGeocerca {
+  if (soloEn && (typeof soloEn.lat !== "number" || typeof soloEn.lon !== "number")) {
+    // Etiqueta de un local sin coordenadas todavía: se acepta (se guarda la ubicación igual)
+    return { dentro: true, local: soloEn.nombre ?? null, distancia: null, sinConfigurar: true };
+  }
+  const locales = soloEn ? [soloEn as Local] : localesConfigurados();
   if (locales.length === 0) return { dentro: true, local: null, distancia: null, sinConfigurar: true };
 
   let mejor = { local: locales[0].nombre, distancia: Infinity };

@@ -3,8 +3,10 @@
 /**
  * Página del EMPLEADO (desde su celular). Tres pestañas:
  *
- *  - Marcar:      botón que alterna LLEGADA → SALIDA → LLEGADA → SALIDA (hora del
- *                 servidor + ubicación del celular) y el avance del día.
+ *  - Marcar:      alterna LLEGADA → SALIDA → LLEGADA → SALIDA (hora del servidor +
+ *                 ubicación del celular) y muestra el avance del día.
+ *                 Con ETIQUETAS NFC: el empleado acerca el celular a la etiqueta del
+ *                 local, se abre /marcar?nfc=<código> y la marca se hace sola (sin botón).
  *  - Mi horario:  sus horas de entrada programadas (del mensaje de WhatsApp) y lo
  *                 que trabajó cada día.
  *  - Horas extra: los días en que pasó de la meta (9 h + 1 h de limpieza); ahí
@@ -12,10 +14,10 @@
  *                 la aprobaron.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  CalendarDays, CheckCircle2, Clock, Fingerprint, Hourglass, Loader2, LogIn, LogOut, MapPin, Send, XCircle,
+  CalendarDays, CheckCircle2, Clock, Fingerprint, Hourglass, Loader2, LogIn, LogOut, MapPin, Send, SmartphoneNfc, XCircle,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { HORAS_LIMPIEZA, HORAS_META, HORAS_TRABAJO, MIN_EXTRA_MINUTOS, formatoHoras, type ResumenJornada } from "@/lib/jornada";
@@ -29,6 +31,8 @@ interface Hoy {
   marcas: Marca[];
   resumen: ResumenJornada;
   solicitud: Solicitud | null;
+  /** true → se marca solo tocando la etiqueta NFC (no hay botón). */
+  soloNfc?: boolean;
 }
 interface Dia {
   fecha: string;
@@ -73,15 +77,22 @@ export default function MarcarPage() {
   const [marcando, setMarcando] = useState(false);
   const [mensaje, setMensaje] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
   const [, setReloj] = useState(0);
+  // Evita marcar dos veces con el mismo toque de etiqueta (React puede montar dos veces)
+  const etiquetaUsada = useRef(false);
 
-  const cargar = useCallback(async () => {
+  /** Carga los datos del empleado. Devuelve true si todo salió bien. */
+  const cargar = useCallback(async (): Promise<boolean> => {
     try {
       const [r1, r2, r3] = await Promise.all([
         fetch("/api/mi/marcar", { cache: "no-store" }),
         fetch("/api/mi/semana", { cache: "no-store" }),
         fetch("/api/mi/horas-extra", { cache: "no-store" }),
       ]);
-      if (r1.status === 401) return router.push("/login?redirect=/marcar");
+      if (r1.status === 401) {
+        // Conserva el código de la etiqueta para marcar al volver del login
+        router.push(`/login?redirect=${encodeURIComponent("/marcar" + window.location.search)}`);
+        return false;
+      }
       const j1 = await r1.json();
       if (!r1.ok) throw new Error(j1.error);
       setHoy(j1);
@@ -89,21 +100,32 @@ export default function MarcarPage() {
       setDias(j2.dias ?? []);
       const j3 = await r3.json();
       setHistorial(j3.data ?? []);
+      return true;
     } catch (e) {
       setMensaje({ tipo: "error", texto: e instanceof Error ? e.message : "No se pudo cargar." });
+      return false;
     } finally {
       setCargando(false);
     }
   }, [router]);
 
   useEffect(() => {
-    cargar();
+    // ¿Se abrió desde una etiqueta NFC? (/marcar?nfc=<código>) → marcar automáticamente
+    const etiqueta = new URLSearchParams(window.location.search).get("nfc");
+    cargar().then((ok) => {
+      if (!ok || !etiqueta || etiquetaUsada.current) return;
+      etiquetaUsada.current = true;
+      // Se quita el código de la barra de direcciones: si recarga la página no vuelve a marcar
+      window.history.replaceState(null, "", "/marcar");
+      marcar(etiqueta);
+    });
     // Actualiza el contador de horas cada minuto mientras está en el local
     const t = setInterval(() => setReloj((n) => n + 1), 60_000);
     return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cargar]);
 
-  const marcar = async () => {
+  const marcar = async (etiqueta?: string) => {
     setMarcando(true);
     setMensaje(null);
     try {
@@ -115,6 +137,7 @@ export default function MarcarPage() {
           latitude: pos.coords.latitude,
           longitude: pos.coords.longitude,
           precision: pos.coords.accuracy,
+          etiqueta,
         }),
       });
       const json = await res.json();
@@ -179,7 +202,7 @@ export default function MarcarPage() {
             hoy={hoy}
             programadoHoy={dias.find((d) => d.esHoy)?.programado ?? null}
             marcando={marcando}
-            onMarcar={marcar}
+            onMarcar={() => marcar()}
             extrasPorPedir={extrasPorPedir.length}
             irAExtras={() => setPestana("extra")}
           />
@@ -256,16 +279,34 @@ function PestanaMarcar({ hoy, programadoHoy, marcando, onMarcar, extrasPorPedir,
               : <>Hoy entras a las <strong>{programadoHoy.entrada}</strong>{programadoHoy.local ? ` · ${programadoHoy.local}` : ""}</>}
           </p>
         )}
-        <button
-          onClick={onMarcar}
-          disabled={marcando}
-          className={`w-full rounded-2xl py-6 flex flex-col items-center gap-2 text-white font-bold text-xl transition-transform active:scale-[0.98] disabled:opacity-70 ${
-            siguiente === "entrada" ? "bg-ricuras-verde" : "bg-ricuras-tierra"
-          }`}
-        >
-          {marcando ? <Loader2 className="w-8 h-8 animate-spin" /> : siguiente === "entrada" ? <LogIn className="w-8 h-8" /> : <LogOut className="w-8 h-8" />}
-          <span>{marcando ? "Marcando…" : siguiente === "entrada" ? "Marcar LLEGADA" : "Marcar SALIDA"}</span>
-        </button>
+        {hoy.soloNfc ? (
+          // Con etiquetas NFC no hay botón: la marca se hace al tocar la etiqueta del local
+          <div
+            className={`w-full rounded-2xl py-6 px-4 flex flex-col items-center gap-2 text-center text-white ${
+              siguiente === "entrada" ? "bg-ricuras-verde" : "bg-ricuras-tierra"
+            }`}
+            aria-live="polite"
+          >
+            {marcando ? <Loader2 className="w-10 h-10 animate-spin" /> : <SmartphoneNfc className="w-10 h-10" />}
+            <span className="font-bold text-xl">
+              {marcando ? "Marcando…" : siguiente === "entrada" ? "Toca la etiqueta para tu LLEGADA" : "Toca la etiqueta para tu SALIDA"}
+            </span>
+            {!marcando && (
+              <span className="text-sm text-white/80">Acerca la parte de atrás de tu celular a la etiqueta NFC del local.</span>
+            )}
+          </div>
+        ) : (
+          <button
+            onClick={onMarcar}
+            disabled={marcando}
+            className={`w-full rounded-2xl py-6 flex flex-col items-center gap-2 text-white font-bold text-xl transition-transform active:scale-[0.98] disabled:opacity-70 ${
+              siguiente === "entrada" ? "bg-ricuras-verde" : "bg-ricuras-tierra"
+            }`}
+          >
+            {marcando ? <Loader2 className="w-8 h-8 animate-spin" /> : siguiente === "entrada" ? <LogIn className="w-8 h-8" /> : <LogOut className="w-8 h-8" />}
+            <span>{marcando ? "Marcando…" : siguiente === "entrada" ? "Marcar LLEGADA" : "Marcar SALIDA"}</span>
+          </button>
+        )}
         <p className="flex items-center justify-center gap-1.5 text-xs text-ricuras-carbon/60">
           <MapPin className="w-3.5 h-3.5" /> Se usa tu ubicación para comprobar que estás en el local
         </p>

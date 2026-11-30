@@ -11,7 +11,9 @@ export async function updateSession(request: NextRequest) {
     if (sinSesion && (pathname.startsWith("/admin") || pathname.startsWith("/marcar"))) {
       const url = request.nextUrl.clone();
       url.pathname = "/login";
-      url.searchParams.set("redirect", pathname);
+      url.search = "";
+      // Se guarda también ?nfc=... para que la marca se haga al volver del login
+      url.searchParams.set("redirect", pathname + request.nextUrl.search);
       return NextResponse.redirect(url);
     }
     return NextResponse.next();
@@ -88,7 +90,9 @@ export async function updateSession(request: NextRequest) {
   if (pathname.startsWith("/marcar") && !user) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.searchParams.set("redirect", pathname);
+    url.search = "";
+    // Se guarda también ?nfc=... (etiqueta NFC) para marcar al volver del login
+    url.searchParams.set("redirect", pathname + request.nextUrl.search);
     return NextResponse.redirect(url);
   }
 
