@@ -45,13 +45,6 @@ const nuevoId = () => {
   return uuid(g.__ricurasDemoId, "dddd");
 };
 
-/** Foto de ejemplo: círculo con las iniciales (no hay selfies reales en la demo). */
-function fotoIniciales(nombre: string, color: string): string {
-  const ini = nombre.split(" ").slice(0, 2).map((p) => p[0]).join("");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><rect width="240" height="240" fill="${color}"/><text x="50%" y="54%" font-family="Arial" font-size="96" fill="#fff" text-anchor="middle" dominant-baseline="middle">${ini}</text><text x="50%" y="88%" font-family="Arial" font-size="18" fill="#fff" text-anchor="middle">FOTO DEMO</text></svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
-
 /** Fecha YYYY-MM-DD en Ecuador (UTC-5 fijo). */
 function diaEC(d: Date): string {
   return new Date(d.getTime() - 5 * 3600_000).toISOString().slice(0, 10);
@@ -101,10 +94,12 @@ function generarDatos(): Tablas {
   }));
 
   const zonas: Fila[] = [
-    ["Salón principal", "#024B38", "Cafetería principal (Olmedo)"],
+    // El orden importa en la demo: [0] = zona del local principal, [1] = Padel
+    ["Juguería", "#024B38", "Jugos y batidos (local principal)"],
     ["Padel", "#CAA256", "Sucursal Loja Padel Club"],
-    ["Cocina", "#7A4E2D", "Preparación de platos manabitas y ecuatorianos"],
-    ["Caja", "#8C3D5E", "Cobros y pedidos para llevar"],
+    ["Barra", "#7A4E2D", "Café y bebidas en la barra"],
+    ["Runner", "#8C3D5E", "Lleva los pedidos a las mesas"],
+    ["Patio", "#3E7CB1", "Atención de las mesas del patio"],
   ].map(([name, color_hex, description], i) => ({
     id: uuid(i + 1, "a"),
     name,
@@ -165,11 +160,11 @@ function generarDatos(): Tablas {
 
       const base = {
         employee_id: emp.id,
-        method: "whatsapp",
+        method: "app", // marcó con la etiqueta NFC desde su celular
         registered_by: null,
-        photo_url: fotoIniciales(emp.full_name, emp._color),
+        photo_url: null,
         rejection_reason: null,
-        notes: null,
+        notes: `Local: ${p.local === 1 ? "Padel" : "Principal"} (${Math.round(5 + rnd() * 40)} m) · Etiqueta NFC`,
       };
       horas.forEach((t, k) => {
         if (Date.parse(t) > ahoraMs) return; // todavía no ocurre
@@ -209,7 +204,7 @@ function generarDatos(): Tablas {
         color_hex: p ? zona.color_hex : "#9CA3AF",
         is_day_off: !p,
         shift: "completo",
-        notes: p ? `${zona.name} · desde WhatsApp` : "Día libre",
+        notes: p ? `${zona.name} · horario de WhatsApp` : "Día libre",
         created_by: DEMO_USER.id,
         created_at: creado,
       });

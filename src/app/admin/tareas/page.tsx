@@ -130,9 +130,11 @@ export default function AsignacionV2Page() {
       const ej = await er.json();
       const zj = await zr.json();
       setEmployees(ej.data ?? []);
-      setZones(zj.data ?? []);
+      // Solo las zonas activas (las antiguas se desactivan, no se borran, para conservar el historial)
+      const activas = (zj.data ?? []).filter((z: Zone & { is_active?: boolean }) => z.is_active !== false);
+      setZones(activas);
       if (ej.data?.length) setForm((f) => ({ ...f, employeeId: ej.data[0].id }));
-      if (zj.data?.length) setForm((f) => ({ ...f, zoneId: zj.data[0].id }));
+      if (activas.length) setForm((f) => ({ ...f, zoneId: activas[0].id }));
     })();
   }, []);
 
