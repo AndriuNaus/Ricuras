@@ -153,7 +153,10 @@ export default function MarcarPage() {
 
   const salir = async () => {
     await createClient().auth.signOut();
-    router.push("/login");
+    // Si todavía está el código de una etiqueta en la dirección (no se pudo marcar),
+    // el login lo conserva para marcar al volver
+    const etiqueta = new URLSearchParams(window.location.search).get("nfc");
+    router.push(etiqueta ? `/login?redirect=${encodeURIComponent(`/marcar?nfc=${etiqueta}`)}` : "/login");
   };
 
   if (cargando) {
@@ -168,7 +171,7 @@ export default function MarcarPage() {
     return (
       <main className="min-h-screen bg-ricuras-crema flex flex-col items-center justify-center gap-4 p-6 text-center">
         <p className="text-ricuras-carbon">{mensaje?.texto ?? "No se pudo cargar tu información."}</p>
-        <button onClick={salir} className="underline text-ricuras-verde">Cerrar sesión</button>
+        <button onClick={salir} className="underline text-ricuras-verde">Entrar con otro usuario</button>
       </main>
     );
   }
