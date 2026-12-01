@@ -20,6 +20,10 @@ import {
 } from "lucide-react";
 import { CuentaEmpleadoModal } from "@/components/admin/CuentaEmpleadoModal";
 
+
+/** Cargos (áreas de trabajo) de Ricuras: los mismos que las zonas de Tareas. */
+const CARGOS = ["Juguería", "Barra", "Runner", "Patio", "Padel"];
+
 interface Employee {
   id: string;
   full_name: string;
@@ -48,7 +52,7 @@ export default function EmpleadosPage() {
   const [cuentaDe, setCuentaDe] = useState<Employee | null>(null);
   const [form, setForm] = useState<NewEmployeeForm>({
     full_name: "",
-    position: "Polifuncional",
+    position: CARGOS[0],
     phone: "",
   });
 
@@ -91,7 +95,7 @@ export default function EmpleadosPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           full_name: form.full_name.trim(),
-          position: form.position.trim() || "Polifuncional",
+          position: form.position.trim() || CARGOS[0],
           phone: form.phone.trim() || null,
         }),
       });
@@ -100,7 +104,7 @@ export default function EmpleadosPage() {
         throw new Error(json?.error || "No se pudo registrar el colaborador.");
       }
       setEmployees((prev) => [...prev, json.data].sort((a, b) => a.full_name.localeCompare(b.full_name)));
-      setForm({ full_name: "", position: "Polifuncional", phone: "" });
+      setForm({ full_name: "", position: CARGOS[0], phone: "" });
       setIsModalOpen(false);
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : "Error desconocido");
@@ -388,12 +392,9 @@ export default function EmpleadosPage() {
                   onChange={(e) => setForm((f) => ({ ...f, position: e.target.value }))}
                   className="w-full p-2.5 rounded-lg border border-brand-latte-border bg-brand-latte/30 text-xs text-brand-espresso"
                 >
-                  <option value="Barista">Barista</option>
-                  <option value="Atención en Salón">Atención en Salón</option>
-                  <option value="Cocina">Cocina</option>
-                  <option value="Repostería">Repostería</option>
-                  <option value="Atención Pádel">Atención Pádel</option>
-                  <option value="Polifuncional">Polifuncional</option>
+                  {CARGOS.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
                 </select>
               </div>
               <div>
