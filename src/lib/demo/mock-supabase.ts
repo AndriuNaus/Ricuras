@@ -62,20 +62,18 @@ function generarDatos(): Tablas {
   const creado = new Date(ahora.getTime() - 90 * 86400_000).toISOString();
   const hoy = diaEC(ahora);
 
-  // Nombres del grupo "Area de Salon" (apellidos inventados para la demo)
+  // Personal actual del grupo "Area de Salon" (lista del 01/12/2026).
+  // Los apellidos son inventados para la demo; el cargo se puede cambiar en Gestión de Personal.
   const empleados: Fila[] = [
-    { nombre: "Shirley Paredes", cargo: "Barra", color: "#024B38" },
-    { nombre: "Rocío Vélez", cargo: "Patio", color: "#7A4E2D" },
-    { nombre: "Santiago Ramón", cargo: "Runner", color: "#CAA256" },
-    { nombre: "Erick Jiménez", cargo: "Padel", color: "#3D6B8C" },
+    { nombre: "Amir Salinas", cargo: "Barra", color: "#2E8B57" },
+    { nombre: "Juan Castillo", cargo: "Runner", color: "#4682B4" },
+    { nombre: "Marley Guamán", cargo: "Juguería", color: "#A0522D" },
     { nombre: "Jenny Ordóñez", cargo: "Barra", color: "#8C3D5E" },
+    { nombre: "Natali Armijos", cargo: "Patio", color: "#6B5B95" },
+    { nombre: "Santiago Ramón", cargo: "Padel", color: "#CAA256" },
+    { nombre: "Taira Jaramillo", cargo: "Padel", color: "#B5651D" },
+    { nombre: "Erick Jiménez", cargo: "Runner", color: "#3D6B8C" },
     { nombre: "Camila Torres", cargo: "Juguería", color: "#4F7A3D" },
-    { nombre: "Alexandra Cueva", cargo: "Patio", color: "#6B5B95" },
-    { nombre: "José Celi", cargo: "Runner", color: "#B5651D" },
-    { nombre: "Amir Salinas", cargo: "Padel", color: "#2E8B57" },
-    { nombre: "Carolina Paz", cargo: "Juguería", color: "#A0522D" },
-    { nombre: "Bryan León", cargo: "Runner", color: "#4682B4" },
-    { nombre: "Josué Ríos", cargo: "Barra", color: "#8B4513" },
   ].map((e, i) => ({
     id: uuid(i + 1, "e"),
     full_name: e.nombre,

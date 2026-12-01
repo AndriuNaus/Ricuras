@@ -11,8 +11,12 @@
  *
  *   Erick libre
  *
+ *   Libres            ← también como título, con los nombres debajo
+ *   Erick - Camila
+ *
  * - Todo lo que va antes de la línea "Padel" es la cafetería principal.
- * - "libre"/"libres" = día de descanso ("Jenny y Santiago libres").
+ * - "libre"/"libres" = día de descanso ("Jenny y Santiago libres"). Si "Libres" va
+ *   solo en una línea, los nombres de las líneas siguientes (sin hora) están libres.
  * - "a disposición" = de reserva, sin hora (se muestra pero no se guarda turno).
  * - Horas aceptadas: 07h00, 7h00, 7h, 07:00, 7:30, 13H00...
  */
@@ -87,10 +91,10 @@ function leerHora(texto: string): string | null {
   return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
 }
 
-/** Separa "Alexandra y Shirley" / "Jenny, Santiago" en nombres sueltos. */
+/** Separa "Alexandra y Shirley" / "Jenny, Santiago" / "Erick - Camila" en nombres sueltos. */
 function separarNombres(texto: string): string[] {
   return texto
-    .split(/,|\sy\s|\se\s|\//i)
+    .split(/,|\sy\s|\se\s|\/|[-–]/i)
     .map((n) => n.trim())
     .filter(Boolean);
 }
@@ -99,6 +103,8 @@ export function leerMensajeHorario(texto: string, empleados: EmpleadoBasico[]): 
   const lineas: LineaHorario[] = [];
   const ignoradas: string[] = [];
   let local: Local = "principal";
+  // true después de una línea "Libres": los nombres que siguen descansan
+  let enLibres = false;
 
   const agregar = (
     original: string,
@@ -130,10 +136,25 @@ export function leerMensajeHorario(texto: string, empleados: EmpleadoBasico[]): 
     // Encabezado de sección: "Padel", "PADEL", "Padel:" → lo que sigue es la sucursal
     if (/^(sucursal\s+)?padel$/.test(norm)) {
       local = "padel";
+      enLibres = false;
       continue;
     }
     if (/^(cafeteria|principal|local principal|matriz)$/.test(norm)) {
       local = "principal";
+      enLibres = false;
+      continue;
+    }
+
+    // Título "Libres" / "Libre:" / "Días libres" → los nombres de abajo descansan
+    if (/^(dias?\s+)?libres?$/.test(norm)) {
+      enLibres = true;
+      continue;
+    }
+
+    // Debajo de "Libres", una línea solo con nombres ("Erick - Camila").
+    // Quien descansa no está en ningún local: se deja en el principal (no hereda "Padel").
+    if (enLibres && !/\d/.test(linea)) {
+      separarNombres(linea).forEach((n) => agregar(linea, n, "libre", null, [], "principal"));
       continue;
     }
 

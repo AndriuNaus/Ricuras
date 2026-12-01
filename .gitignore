@@ -12,8 +12,9 @@ PLAN_MAESTRO.md
 arquitectura_de_asistencia.md
 Fotos/
 
-# Supabase (migraciones y scripts locales)
-supabase/
+# Supabase (migraciones y scripts locales). Solo la carpeta de la raíz:
+# sin la "/" inicial también escondía src/lib/supabase/admin.ts
+/supabase/
 
 # Builds
 tsconfig.tsbuildinfo
