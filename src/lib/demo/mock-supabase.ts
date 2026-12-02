@@ -63,17 +63,17 @@ function generarDatos(): Tablas {
   const hoy = diaEC(ahora);
 
   // Personal actual del grupo "Area de Salon" (lista del 01/12/2026).
-  // Los apellidos son inventados para la demo; el cargo se puede cambiar en Gestión de Personal.
+  // Solo el nombre (sin apellidos); el cargo se puede cambiar en Gestión de Personal.
   const empleados: Fila[] = [
-    { nombre: "Amir Salinas", cargo: "Barra", color: "#2E8B57" },
-    { nombre: "Juan Castillo", cargo: "Runner", color: "#4682B4" },
-    { nombre: "Marley Guamán", cargo: "Juguería", color: "#A0522D" },
-    { nombre: "Jenny Ordóñez", cargo: "Barra", color: "#8C3D5E" },
-    { nombre: "Natali Armijos", cargo: "Patio", color: "#6B5B95" },
-    { nombre: "Santiago Ramón", cargo: "Padel", color: "#CAA256" },
-    { nombre: "Taira Jaramillo", cargo: "Padel", color: "#B5651D" },
-    { nombre: "Erick Jiménez", cargo: "Runner", color: "#3D6B8C" },
-    { nombre: "Camila Torres", cargo: "Juguería", color: "#4F7A3D" },
+    { nombre: "Amir", cargo: "Barra", color: "#2E8B57" },
+    { nombre: "Juan", cargo: "Runner", color: "#4682B4" },
+    { nombre: "Marley", cargo: "Juguería", color: "#A0522D" },
+    { nombre: "Jenny", cargo: "Barra", color: "#8C3D5E" },
+    { nombre: "Natali", cargo: "Patio", color: "#6B5B95" },
+    { nombre: "Santiago", cargo: "Padel", color: "#CAA256" },
+    { nombre: "Taira", cargo: "Padel", color: "#B5651D" },
+    { nombre: "Erick", cargo: "Runner", color: "#3D6B8C" },
+    { nombre: "Camila", cargo: "Juguería", color: "#4F7A3D" },
   ].map((e, i) => ({
     id: uuid(i + 1, "e"),
     full_name: e.nombre,

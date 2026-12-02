@@ -134,7 +134,8 @@ export function leerMensajeHorario(texto: string, empleados: EmpleadoBasico[]): 
     const norm = normalizar(linea);
 
     // Encabezado de sección: "Padel", "PADEL", "Padel:" → lo que sigue es la sucursal
-    if (/^(sucursal\s+)?padel$/.test(norm)) {
+    // También tolera errores de tipeo como "PADELE"
+    if (/^(sucursal\s+)?padel[a-z]?$/.test(norm)) {
       local = "padel";
       enLibres = false;
       continue;
