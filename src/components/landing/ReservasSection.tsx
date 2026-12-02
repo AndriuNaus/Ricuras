@@ -7,9 +7,11 @@ import { RamaCafe, TituloSeccion } from "./Botanica";
 /**
  * Reservas por WhatsApp: el cliente llena el formulario y se abre WhatsApp
  * con el mensaje listo para enviar al restaurante. No guarda datos en la web.
- * Número en .env: NEXT_PUBLIC_WHATSAPP_RESERVAS (formato internacional sin "+", ej. 5939XXXXXXXX).
+ * Número del restaurante: 099 927 2768 → formato internacional sin "+" ni el 0: 593999272768.
+ * Se puede cambiar con NEXT_PUBLIC_WHATSAPP_RESERVAS en .env (o en Vercel) sin tocar el código.
  */
-const NUMERO_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_RESERVAS ?? "").replace(/\D/g, "");
+const NUMERO_POR_DEFECTO = "593999272768";
+const NUMERO_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_RESERVAS || NUMERO_POR_DEFECTO).replace(/\D/g, "");
 
 const CASAS = ["Matriz · San Sebastián", "Sucursal · Loja Pádel Club"];
 
