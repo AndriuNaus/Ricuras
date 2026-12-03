@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { MapPin, Coffee, UtensilsCrossed, Truck } from "lucide-react";
-import { RamaCafe, FotoPendiente } from "./Botanica";
+import { RamaCafe, Foto } from "./Botanica";
 import { EstadoAbierto } from "./EstadoAbierto";
 
 export function Hero() {
@@ -37,7 +37,7 @@ export function Hero() {
           </div>
 
           <div className="relative">
-            <FotoPendiente oscuro etiqueta="Foto: barista haciendo latte art" className="h-[420px] sm:h-[520px] rounded-[28px]" />
+            <Foto src="/fotos/platos/latte.webp" alt="Latte con arte latte en taza blanca" prioridad className="h-[420px] sm:h-[520px] rounded-[28px]" />
             <div className="absolute -left-2 sm:-left-5 bottom-7">
               <EstadoAbierto />
             </div>

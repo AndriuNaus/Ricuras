@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ImageIcon } from "lucide-react";
 
 /**
@@ -119,6 +120,30 @@ export function TituloSeccion({
         {titulo}
       </h2>
       <Ornamento className="pt-2" />
+    </div>
+  );
+}
+
+/**
+ * Foto real (sacada de la carta del restaurante), recortada para llenar su espacio.
+ * Las fotos están en public/fotos/.
+ */
+export function Foto({
+  src,
+  alt,
+  className = "",
+  sizes = "(max-width: 1024px) 100vw, 50vw",
+  prioridad = false,
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+  sizes?: string;
+  prioridad?: boolean;
+}) {
+  return (
+    <div className={`relative overflow-hidden bg-ricuras-arena ${className}`}>
+      <Image src={src} alt={alt} fill sizes={sizes} priority={prioridad} className="object-cover" />
     </div>
   );
 }

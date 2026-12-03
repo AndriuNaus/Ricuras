@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, X, ZoomIn } from "lucide-react";
-import { RamaCafe, TituloSeccion } from "./Botanica";
+import { RamaCafe, TituloSeccion, Foto } from "./Botanica";
 
 /**
  * Carta completa del restaurante. Cada página del PDF "Menú Ricuras Sal y Dulce"
@@ -33,17 +33,39 @@ const SECCIONES = [
   { label: "Postres", pagina: 18 },
 ];
 
+// Platos destacados: foto y descripción tomadas de la carta. "pagina" = dónde aparece en la carta.
+const DESTACADOS = [
+  { nombre: "Tigrillo 1", tag: "Desayuno", foto: "tigrillo-1", pagina: 4, descripcion: "Verde revuelto con queso manaba y huevo, con chicharrón de El Prado o chorizo ahumado." },
+  { nombre: "Tigresa 1", tag: "Desayuno", foto: "tigresa-1", pagina: 4, descripcion: "Yuca revuelta con queso manaba y huevo, con chicharrón de El Prado o chorizo ahumado." },
+  { nombre: "Montubio 2", tag: "Desayuno", foto: "montubio-2", pagina: 4, descripcion: "Bolón de verde con chicharrón, chorizo ahumado, huevo frito, ensalada y salprieta manabita." },
+  { nombre: "Bolón de verde con chicharrón", tag: "Bolones", foto: "bolon-verde-chicharron", pagina: 8, descripcion: "Tradicional crocante frito o suave cocinado." },
+  { nombre: "Sango lojano", tag: "Desayuno", foto: "sango-lojano", pagina: 7, descripcion: "Ancestral sango de harina de maíz con queso, chicharrón de El Prado y ensalada." },
+  { nombre: "Patacones con cheddar y chorizo", tag: "Patacones", foto: "patacones-cheddar-chorizo", pagina: 10, descripcion: "Acompañados de ensalada." },
+  { nombre: "Canoa de maduro con carne", tag: "Canoas", foto: "canoa-maduro-carne", pagina: 13, descripcion: "Canoa de plátano maduro rellena de carne y queso, con salprieta y ensalada." },
+  { nombre: "Corviche de camarón", tag: "Envueltos", foto: "corviche-camaron", pagina: 12, descripcion: "Corviche relleno de camarón." },
+  { nombre: "Chicken and waffle", tag: "Waffles", foto: "chicken-and-waffle", pagina: 16, descripcion: "Waffle con fajitas de pollo crujientes y miel de maple." },
+  { nombre: "Tres leches", tag: "Postres", foto: "tres-leches", pagina: 18, descripcion: "Cubierto con crema chantilly y decorado con frutas frescas." },
+];
+
 export function CartaSection() {
   const pista = useRef<HTMLDivElement>(null);
   // Página abierta en grande (índice desde 0) o null si está cerrada
   const [abierta, setAbierta] = useState<number | null>(null);
 
   /** Desliza la fila de páginas hasta la página indicada (índice desde 0). */
-  const irA = (indice: number) => {
+  const irA = (indice: number, comportamiento: ScrollBehavior = "smooth") => {
     const el = pista.current?.children[indice] as HTMLElement | undefined;
     if (el && pista.current) {
-      pista.current.scrollTo({ left: el.offsetLeft - pista.current.offsetLeft, behavior: "smooth" });
+      pista.current.scrollTo({ left: el.offsetLeft - pista.current.offsetLeft, behavior: comportamiento });
     }
+  };
+
+  /** Desde un plato destacado: baja hasta la carta y muestra su página. */
+  const verEnCarta = (pagina: number) => {
+    // Primero se cambia la página al instante y luego se baja suave
+    // (Chrome cancela uno de los dos si ambos desplazamientos son suaves a la vez)
+    irA(pagina - 1, "instant");
+    document.getElementById("carta-completa")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const mover = (direccion: 1 | -1) => {
@@ -77,9 +99,40 @@ export function CartaSection() {
     <section id="menu" className="relative overflow-hidden py-20 md:py-24">
       <RamaCafe className="absolute -right-12 top-10 w-[260px] h-[520px] text-ricuras-verde opacity-[0.09] -rotate-[10deg]" />
 
+      {/* Lo más pedido: platos con foto (de la carta) */}
       <div className="relative max-w-[1240px] mx-auto px-4 sm:px-6 flex flex-col gap-8">
+        <TituloSeccion acento="Lo más pedido" titulo="Sal, dulce y café" />
+        <div className="grid gap-5 grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-5">
+          {DESTACADOS.map((p) => (
+            <button
+              key={p.foto}
+              type="button"
+              onClick={() => verEnCarta(p.pagina)}
+              className="group text-left bg-white rounded-[22px] overflow-hidden flex flex-col shadow-[0_1px_0_rgba(2,75,56,0.08),0_12px_30px_rgba(2,75,56,0.08)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ricuras-dorado"
+            >
+              <Foto
+                src={`/fotos/platos/${p.foto}.webp`}
+                alt={p.nombre}
+                sizes="(max-width: 480px) 100vw, (max-width: 1024px) 50vw, 240px"
+                className="w-full aspect-[4/3]"
+              />
+              <div className="px-4 pt-4 pb-5 flex flex-col gap-1.5 flex-1">
+                <span className="self-start text-[10px] font-bold tracking-[0.12em] uppercase text-ricuras-verde bg-ricuras-menta px-2 py-0.5 rounded-full">
+                  {p.tag}
+                </span>
+                <h3 className="font-display font-normal uppercase text-[21px] leading-tight text-ricuras-carbon">{p.nombre}</h3>
+                <p className="text-[13px] text-[#4F4A40]">{p.descripcion}</p>
+                <span className="mt-auto pt-2 text-xs font-bold text-ricuras-tierra group-hover:underline">Ver en la carta · pág. {p.pagina}</span>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Carta completa */}
+      <div id="carta-completa" className="relative max-w-[1240px] mx-auto px-4 sm:px-6 mt-16 flex flex-col gap-8 scroll-mt-24">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <TituloSeccion acento="Nuestra carta" titulo="Sal, dulce y café" />
+          <TituloSeccion acento="Nuestra carta" titulo="La carta completa" />
           <div className="flex gap-2">
             <button
               type="button"
