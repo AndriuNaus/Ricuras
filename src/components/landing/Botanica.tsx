@@ -69,28 +69,20 @@ export function Ornamento({ className = "" }: { className?: string }) {
 }
 
 /**
- * Marca provisional (taza con brote). Reemplazar por el archivo del logo
- * original de Ricuras (PNG/SVG) cuando el restaurante lo entregue.
+ * Logo de Ricuras: taza "Up" con vapor y hojas de café, en dorado.
+ * Imagen con fondo transparente (recreada en alta resolución a partir de la
+ * foto de perfil de Instagram). Se coloca sobre un círculo verde.
+ * Versión completa con círculo: /public/logo-ricuras.png
  */
 export function MarcaRicuras({ className = "" }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 32 32"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M9 17h13v3.5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z" />
-      <path d="M22 18.5h1.6a2.4 2.4 0 0 1 0 4.8H22" />
-      <path d="M15.5 17V5" />
-      <path d="M15.5 13c-3.2-.3-5.4-2.2-6-5.2 3.2.3 5.4 2.2 6 5.2z" />
-      <path d="M15.5 10c3.2-.3 5.4-2.2 6-5.2-3.2.3-5.4 2.2-6 5.2z" />
-      <path d="M15.5 6.5c-1.6-.4-2.6-1.6-2.8-3.2 1.6.4 2.6 1.6 2.8 3.2z" />
-    </svg>
+    <Image
+      src="/logo-ricuras-emblema.png"
+      alt=""
+      width={512}
+      height={465}
+      className={`object-contain ${className}`}
+    />
   );
 }
 

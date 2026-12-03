@@ -20,10 +20,10 @@ export function Navbar() {
     <header className="sticky top-0 z-50 bg-ricuras-verde/95 backdrop-blur-md border-b border-ricuras-dorado/30 text-ricuras-crema">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-20">
-          {/* Logo (provisional hasta tener el archivo original) */}
+          {/* Logo de Ricuras */}
           <Link href="/" className="flex items-center gap-3 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ricuras-dorado">
-            <span className="w-12 h-12 rounded-full border-[1.5px] border-ricuras-dorado flex items-center justify-center text-ricuras-dorado">
-              <MarcaRicuras className="w-7 h-7" />
+            <span className="w-12 h-12 rounded-full bg-ricuras-verde ring-1 ring-ricuras-dorado/60 flex items-center justify-center text-ricuras-dorado">
+              <MarcaRicuras className="w-9 h-9" />
             </span>
             <span className="flex flex-col leading-tight">
               <span className="font-semibold tracking-[0.32em] text-lg">RICURAS</span>
