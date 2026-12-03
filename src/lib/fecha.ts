@@ -10,13 +10,16 @@ export const OFFSET_EC = "-05:00";
 /** Fecha YYYY-MM-DD de un instante, vista en hora de Ecuador. */
 export function fechaEC(instante: Date | string = new Date()): string {
   const d = typeof instante === "string" ? new Date(instante) : instante;
-  // en-CA formatea como YYYY-MM-DD
-  return new Intl.DateTimeFormat("en-CA", {
+  // Se arma con las partes (año, mes, día): algunos navegadores de celular
+  // escriben la fecha como "2026/12/03" aunque se pida el formato en-CA.
+  const partes = new Intl.DateTimeFormat("en-US", {
     timeZone: ZONA_HORARIA,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(d);
+  }).formatToParts(d);
+  const parte = (tipo: string) => partes.find((p) => p.type === tipo)?.value ?? "";
+  return `${parte("year")}-${parte("month")}-${parte("day")}`;
 }
 
 /** Fecha de hoy (YYYY-MM-DD) en Ecuador, sin importar dónde corra el código. */

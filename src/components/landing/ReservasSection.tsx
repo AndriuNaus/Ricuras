@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { MessageCircle } from "lucide-react";
 import { RamaCafe, TituloSeccion } from "./Botanica";
+import { hoyEC } from "@/lib/fecha";
 
 /**
  * Reservas por WhatsApp: el cliente llena el formulario y se abre WhatsApp
@@ -14,11 +15,6 @@ const NUMERO_POR_DEFECTO = "593999272768";
 const NUMERO_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_RESERVAS || NUMERO_POR_DEFECTO).replace(/\D/g, "");
 
 const CASAS = ["Matriz · San Sebastián", "Sucursal · Loja Pádel Club"];
-
-/** Fecha de hoy (YYYY-MM-DD) en hora de Ecuador, para no permitir fechas pasadas. */
-function hoyEC() {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Guayaquil" }).format(new Date());
-}
 
 /** Horas disponibles cada 30 min, hasta 1 h antes del cierre (Lun–Sáb 21:30, Dom 18:30). */
 function horasDisponibles(fecha: string) {
