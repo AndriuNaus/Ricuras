@@ -1,10 +1,17 @@
 import { Instagram } from "lucide-react";
-import { TituloSeccion, FotoPendiente } from "./Botanica";
+import { TituloSeccion, Foto } from "./Botanica";
 
 const INSTAGRAM_URL = "https://www.instagram.com/ricurasdesalydulce/";
 
-// Publicaciones a mostrar: reemplazar por las fotos reales del restaurante
-const POSTS = ["Álbum mundialista", "Nueva sucursal", "Horarios", "Iced coffee", "Festeja a mamá", "Torta de verde"];
+// Fotos de la carta del restaurante (public/fotos/platos/); cada una lleva al Instagram
+const POSTS = [
+  { foto: "frappe-de-oreo", nombre: "Frappé de Oreo" },
+  { foto: "sparkling-passion", nombre: "Sparkling passion" },
+  { foto: "waffle-banana-caramelizada", nombre: "Waffle de banana caramelizada" },
+  { foto: "emborrajados", nombre: "Emborrajados de la casa" },
+  { foto: "ensalada-de-camaron", nombre: "Ensalada de camarón" },
+  { foto: "lasagna-maduro-carne", nombre: "Lasaña de maduro con carne" },
+];
 
 export function InstagramSection() {
   return (
@@ -25,7 +32,21 @@ export function InstagramSection() {
 
         <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
           {POSTS.map((p) => (
-            <FotoPendiente key={p} etiqueta={`Post: ${p}`} className="aspect-square rounded-2xl !p-3 text-xs" />
+            <a
+              key={p.foto}
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${p.nombre} — ver en Instagram`}
+              className="group block w-full rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ricuras-dorado"
+            >
+              <Foto
+                src={`/fotos/platos/${p.foto}.webp`}
+                alt={p.nombre}
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 200px"
+                className="w-full aspect-square rounded-2xl transition-opacity group-hover:opacity-90"
+              />
+            </a>
           ))}
         </div>
       </div>
