@@ -1,11 +1,10 @@
 import { MapPin } from "lucide-react";
-import { TituloSeccion, FotoPendiente } from "./Botanica";
+import { TituloSeccion } from "./Botanica";
 
 interface Casa {
   tipo: string;
   nombre: string;
   direccion: string;
-  foto: string;
   mapa: string;
   pedidos?: string;
 }
@@ -21,7 +20,6 @@ const CASAS: Casa[] = [
     tipo: "Matriz",
     nombre: "San Sebastián",
     direccion: "Calle José Joaquín de Olmedo 16-33 y González Suárez, Loja",
-    foto: "Foto: fachada de la matriz",
     mapa: "https://maps.google.com/?q=Ricuras+de+Sal+y+Dulce+Loja+Olmedo",
     pedidos: "https://pedidoiq.app",
   },
@@ -29,7 +27,6 @@ const CASAS: Casa[] = [
     tipo: "Sucursal",
     nombre: "Loja Pádel Club",
     direccion: "Av. Zoilo Rodríguez y Víctor Vivar · Six Wellness Center, Loja",
-    foto: "Foto: fachada de vidrio de la sucursal",
     mapa: "https://maps.google.com/?q=Loja+Padel+Club",
   },
 ];
@@ -43,7 +40,6 @@ export function LocationsSection() {
         <div className="grid gap-7 grid-cols-1 md:grid-cols-2">
           {CASAS.map((c) => (
             <article key={c.nombre} className="bg-white rounded-[26px] overflow-hidden flex flex-col shadow-[0_12px_30px_rgba(2,75,56,0.08)]">
-              <FotoPendiente etiqueta={c.foto} className="h-[260px]" />
               <div className="px-7 pt-6 pb-8 flex flex-col gap-4">
                 <div className="flex flex-col gap-1">
                   <span className="text-xs font-bold tracking-[0.14em] uppercase text-ricuras-tierra">{c.tipo}</span>

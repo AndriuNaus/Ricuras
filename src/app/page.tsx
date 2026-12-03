@@ -1,6 +1,6 @@
 import { Navbar } from "@/components/landing/Navbar";
 import { Hero } from "@/components/landing/Hero";
-import { MenuHighlights } from "@/components/landing/MenuHighlights";
+import { CartaSection } from "@/components/landing/CartaSection";
 import { CoffeeSection } from "@/components/landing/CoffeeSection";
 import { LocationsSection } from "@/components/landing/LocationsSection";
 import { ReservasSection } from "@/components/landing/ReservasSection";
@@ -14,7 +14,7 @@ export default function HomePage() {
       <Navbar />
       <main className="flex-1">
         <Hero />
-        <MenuHighlights />
+        <CartaSection />
         <CoffeeSection />
         <LocationsSection />
         <ReservasSection />
