@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { ImageIcon } from "lucide-react";
 
 /**
  * Elementos gráficos de la marca Ricuras: ramas de café en línea (como el logo
@@ -117,30 +116,25 @@ export function TituloSeccion({
 }
 
 /**
- * Espacio reservado para una foto real. Cuando lleguen las fotos del
- * restaurante, cambiar por <Image src="/fotos/..." /> de next/image.
+ * Foto real (sacada de la carta del restaurante), recortada para llenar su espacio.
+ * Las fotos están en public/fotos/.
  */
-export function FotoPendiente({
-  etiqueta,
-  oscuro = false,
+export function Foto({
+  src,
+  alt,
   className = "",
+  sizes = "(max-width: 1024px) 100vw, 50vw",
+  prioridad = false,
 }: {
-  etiqueta: string;
-  oscuro?: boolean;
+  src: string;
+  alt: string;
   className?: string;
+  sizes?: string;
+  prioridad?: boolean;
 }) {
   return (
-    <div
-      role="img"
-      aria-label={`Foto pendiente: ${etiqueta}`}
-      className={`flex flex-col items-center justify-center gap-2 text-center p-6 ${
-        oscuro
-          ? "bg-ricuras-noche border-[1.5px] border-dashed border-ricuras-dorado-claro/60 text-ricuras-crema"
-          : "bg-ricuras-arena text-[#4A3F2A]"
-      } ${className}`}
-    >
-      <ImageIcon className={`w-8 h-8 ${oscuro ? "text-ricuras-dorado-claro" : "text-[#6B5A3A]"}`} aria-hidden="true" />
-      <span className="text-sm font-semibold">{etiqueta}</span>
+    <div className={`relative overflow-hidden bg-ricuras-arena ${className}`}>
+      <Image src={src} alt={alt} fill sizes={sizes} priority={prioridad} className="object-cover" />
     </div>
   );
 }

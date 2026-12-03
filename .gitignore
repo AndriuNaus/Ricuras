@@ -10,7 +10,7 @@ npm-debug.log*
 docs/
 PLAN_MAESTRO.md
 arquitectura_de_asistencia.md
-Fotos/
+/Fotos/
 
 # Supabase (migraciones y scripts locales). Solo la carpeta de la raíz:
 # sin la "/" inicial también escondía src/lib/supabase/admin.ts

@@ -1,4 +1,4 @@
-import { RamaCafe, TituloSeccion, FotoPendiente, Hojita } from "./Botanica";
+import { RamaCafe, TituloSeccion, Foto, Hojita } from "./Botanica";
 
 const BEBIDAS = [
   "Clásicos de espresso: americano, capuchino y latte",
@@ -12,7 +12,7 @@ export function CoffeeSection() {
       <RamaCafe className="absolute -right-8 -bottom-20 w-[240px] h-[480px] text-ricuras-dorado opacity-[0.16] rotate-[20deg]" />
 
       <div className="relative max-w-[1240px] mx-auto px-4 sm:px-6 py-20 md:py-24 grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
-        <FotoPendiente oscuro etiqueta="Foto: línea de iced coffee" className="h-[380px] sm:h-[460px] rounded-[28px] order-2 lg:order-1" />
+        <Foto src="/fotos/platos/passion-fruit-coffee.webp" alt="Passion fruit coffee: café frío con maracuyá" className="h-[380px] sm:h-[460px] rounded-[28px] order-2 lg:order-1" />
 
         <div className="flex flex-col gap-5 order-1 lg:order-2">
           <TituloSeccion oscuro acento="Nuestro café" titulo="Café de especialidad, frío o caliente" />
